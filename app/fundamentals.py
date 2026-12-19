@@ -120,7 +120,18 @@ def modulation(lab, seed):
     left, right = st.columns([1.5, 1])
     with left:
         start = 8 * cfg.sps
-        iq(x[start : start + 14 * cfg.sps], cfg.fs, "Transmit pulse train", start / cfg.fs * 1e6)
+        segment = x[start : start + 14 * cfg.sps]
+        iq(
+            segment,
+            cfg.fs,
+            "Transmit pulse train",
+            start / cfg.fs * 1e6,
+            sample_index=np.arange(0, segment.size, cfg.sps),
+        )
+        st.caption(
+            f"Red dots: one sample per symbol, every {cfg.sps} samples "
+            f"({1e6 / rate:g} µs). After the matched filter, these instants recover the symbols."
+        )
     with right:
         scatter(rx.decisions, "Decisions · orange targets", tx.symbols)
     st.info(

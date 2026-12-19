@@ -36,14 +36,25 @@ def traces(x, series, title, xlabel, ylabel, height=310):
     show(fig, title, height)
 
 
-def iq(x, fs, title, start_us=0):
-    traces(
-        np.arange(x.size) / fs * 1e6 + start_us,
-        {"I": x.real, "Q": x.imag},
-        title,
-        "Time (µs)",
-        "Amplitude",
-    )
+def iq(x, fs, title, start_us=0, sample_index=None):
+    t = np.arange(x.size) / fs * 1e6 + start_us
+    if sample_index is None:
+        traces(t, {"I": x.real, "Q": x.imag}, title, "Time (µs)", "Amplitude")
+        return
+    fig = go.Figure()
+    for name, y, color in (("I", x.real, BLUE), ("Q", x.imag, TEAL)):
+        fig.add_scatter(x=t, y=y, mode="lines", name=name, line={"width": 2, "color": color})
+        fig.add_scatter(
+            x=t[sample_index],
+            y=y[sample_index],
+            mode="markers",
+            name="Sample",
+            marker={"color": "#D7263D", "size": 8},
+            showlegend=False,
+            hovertemplate="%{x:.3f} µs<br>%{y:.3f}<extra>" + name + " sample</extra>",
+        )
+    fig.update_layout(xaxis_title="Time (µs)", yaxis_title="Amplitude", hovermode="x unified")
+    show(fig, title)
 
 
 def psd(samples, fs, title="Power spectrum", other=None):
