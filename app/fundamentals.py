@@ -229,6 +229,25 @@ def modulation(lab, seed):
 
 
 def nco(lab, seed):
+    st.write(
+        "Digital tuning shifts a sampled complex spectrum to a new center frequency "
+        "after the ADC, while the analog local oscillator and RF filter stay fixed. "
+        "A receiver needs that shift when a residual carrier offset remains after "
+        "downconversion, when a hopping schedule visits several channels inside one "
+        "sampled span, or when another signal already inside the digitized band must "
+        "move to baseband for filtering and demodulation. The analog front end still "
+        "sets which RF window the ADC sees. Digital tuning then repositions tones "
+        "that already lie inside that sampled band, one sample at a time."
+    )
+    st.write(
+        "A numerically controlled oscillator generates the complex local oscillator. "
+        "Each sample, a P-bit phase accumulator adds a tuning word K and wraps modulo "
+        "2ᴾ. The wrapped phase produces cosine and sine, the I and Q of the rotating "
+        "exponential. Multiplying the input IQ by this oscillator rotates every sample "
+        "and translates the spectrum by K·Fₛ/2ᴾ. Finite word length places the requested "
+        "offset on a grid of Fₛ/2ᴾ. Multiplying later by the conjugate oscillator "
+        "reverses the same rotation."
+    )
     a, b, c = st.columns(3)
     tune = a.slider("Requested offset (MHz)", -9.0, 9.0, 3.2, 0.05)
     width = b.select_slider("Accumulator bits", [4, 6, 8, 12, 16, 24, 32], 12)
