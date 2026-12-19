@@ -36,13 +36,16 @@ def traces(x, series, title, xlabel, ylabel, height=310):
     show(fig, title, height)
 
 
-def iq(x, fs, title, start_us=0, sample_index=None):
+def iq(x, fs, title, start_us=0, sample_index=None, quadrature=True):
     t = np.arange(x.size) / fs * 1e6 + start_us
+    series = [("I", np.real(x), BLUE)]
+    if quadrature:
+        series.append(("Q", np.imag(x), TEAL))
     if sample_index is None:
-        traces(t, {"I": x.real, "Q": x.imag}, title, "Time (µs)", "Amplitude")
+        traces(t, {name: y for name, y, _ in series}, title, "Time (µs)", "Amplitude")
         return
     fig = go.Figure()
-    for name, y, color in (("I", x.real, BLUE), ("Q", x.imag, TEAL)):
+    for name, y, color in series:
         fig.add_scatter(x=t, y=y, mode="lines", name=name, line={"width": 2, "color": color})
         fig.add_scatter(
             x=t[sample_index],

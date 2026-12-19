@@ -118,15 +118,19 @@ def modulation(lab, seed):
     cols[2].metric("Bit errors", f"{rx.errors} / {rx.recovered.size:,}")
     cols[3].metric("RMS EVM", f"{rx.evm:.2%}")
     left, right = st.columns([1.5, 1])
+    start_symbol = 8
+    symbols_shown = 14
     with left:
-        start = 8 * cfg.sps
-        segment = x[start : start + 14 * cfg.sps]
+        start = start_symbol * cfg.sps
+        segment = x[start : start + symbols_shown * cfg.sps]
+        sample_index = np.arange(0, segment.size, cfg.sps)
         iq(
             segment,
             cfg.fs,
             "Transmit pulse train",
             start / cfg.fs * 1e6,
-            sample_index=np.arange(0, segment.size, cfg.sps),
+            sample_index=sample_index,
+            quadrature=scheme == "QPSK",
         )
         st.caption(
             f"Red dots: one sample per symbol, every {cfg.sps} samples "
@@ -134,6 +138,11 @@ def modulation(lab, seed):
         )
     with right:
         scatter(rx.decisions, "Decisions · orange targets", tx.symbols)
+    stream = " ".join(
+        "".join(str(bit) for bit in group)
+        for group in tx.bits[start_symbol : start_symbol + symbols_shown]
+    )
+    st.caption(f"Bits at the red dots, left to right: `{stream}`")
     st.info(
         "**Try it**　Switch QPSK to BPSK. The bit rate halves at fixed symbol rate, "
         "but the nominal spectral width stays the same. Reduce Eᵦ/N₀ until the clouds cross an axis."
