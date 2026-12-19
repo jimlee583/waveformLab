@@ -261,11 +261,11 @@ def nco(lab, seed):
     y = x * lo
     a, b, c = st.columns(3)
     a.metric("Signed tuning word", f"{word:,}")
-    b.metric("Actual LO", f"{actual / 1e6:.7g} MHz")
+    b.metric("NCO", f"{actual / 1e6:.7g} MHz")
     c.metric("Tuning error", f"{actual - tune * 1e6:+.4g} Hz")
     if not -fs / 2 <= actual + source * 1e6 < fs / 2:
         st.warning("The translated tone crosses Nyquist and wraps into the sampled band.")
-    psd(y, fs, "Translated tone vs. original", x)
+    psd(y, fs, "Input tone vs. post-NCO", x, names=("Post-NCO", "Input tone"))
     left, right = st.columns(2)
     with left:
         iq(lo[:48], fs, "Complex local oscillator")

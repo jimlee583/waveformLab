@@ -60,9 +60,9 @@ def iq(x, fs, title, start_us=0, sample_index=None, quadrature=True):
     show(fig, title)
 
 
-def psd(samples, fs, title="Power spectrum", other=None):
+def psd(samples, fs, title="Power spectrum", other=None, names=("Signal", "Reference")):
     series = {}
-    for name, x in (("Signal", samples), ("Reference", other)):
+    for name, x in zip(names, (samples, other)):
         if x is None:
             continue
         f, p = spectrum(x, fs)
