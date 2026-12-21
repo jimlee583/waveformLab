@@ -248,6 +248,16 @@ def nco(lab, seed):
         "offset on a grid of Fₛ/2ᴾ. Multiplying later by the conjugate oscillator "
         "reverses the same rotation."
     )
+    st.write(
+        "The signed tuning word is the integer K that the accumulator adds on every "
+        "sample: K = round(2ᴾ f / Fₛ). With the default 3.2 MHz request, 20 MSPS, and "
+        "12 bits, K = round(4096 × 3.2 / 20) = 655. The realized NCO frequency is "
+        "K·Fₛ/2ᴾ ≈ 3.198242 MHz; the leftover −1758 Hz is the tuning error. A negative "
+        "word decrements the accumulator, so the NCO rotates the other way and the "
+        "spectrum shifts downward. K = 0 holds the phase still. Because P bits can "
+        "step only by Fₛ/2ᴾ, about 4883 Hz at these defaults, the requested offset "
+        "lands on that grid."
+    )
     a, b, c = st.columns(3)
     tune = a.slider("Requested offset (MHz)", -9.0, 9.0, 3.2, 0.05)
     width = b.select_slider("Accumulator bits", [4, 6, 8, 12, 16, 24, 32], 12)
